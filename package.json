@@ -30,6 +30,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/gsap": "^1.20.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

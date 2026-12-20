@@ -1,8 +1,10 @@
 /* ------------------------------------------------------------------ */
 /* LEMAIRE global styles                                              */
-/* Layer order: reset -> design tokens -> globals utilities           */
+/* Layer order: tailwind framework -> reset -> design tokens ->      */
+/* globals utilities                                                  */
 /* ------------------------------------------------------------------ */
 
+@import "tailwindcss";
 @import "./reset.css";
 @import "./tokens.css";
 
