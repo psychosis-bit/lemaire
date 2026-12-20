@@ -1,0 +1,109 @@
+/* ------------------------------------------------------------------ */
+/* LEMAIRE reset                                                      */
+/* A minimal, intentional reset that keeps document semantics while     */
+/* removing browser inconsistencies. Tailwind Preflight is applied in   */
+/* globals.css; this layer covers the cross-browser baseline.           */
+/* ------------------------------------------------------------------ */
+
+html {
+  box-sizing: border-box;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+main,
+menu,
+nav,
+section,
+summary {
+  display: block;
+}
+
+audio,
+canvas,
+progress,
+video {
+  display: inline-block;
+}
+
+a {
+  background-color: transparent;
+}
+
+a:not([href]) {
+  cursor: inherit;
+}
+
+b,
+strong {
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 2em;
+  margin: 0.67em 0;
+}
+
+img {
+  border-style: none;
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font: inherit;
+  margin: 0;
+  color: inherit;
+}
+
+button {
+  overflow: visible;
+  text-transform: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  line-height: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  overflow: visible;
+}
+
+details {
+  display: block;
+}
+
+summary {
+  display: list-item;
+}
+
+[hidden],
+template {
+  display: none;
+}
