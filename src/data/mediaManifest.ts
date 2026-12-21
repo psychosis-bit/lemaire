@@ -208,7 +208,7 @@ const publicMediaDefinitions: readonly PublicMediaDefinition[] = [
     uploadedAt: "2026-12-20T18:11:21Z",
   },
   {
-    file: "Minimalist Fashion Editorial — Strong Silhouette.jpg",
+    file: "Minimalist Fashion Editorial - Strong Silhouette.jpg",
     role: "look",
     width: 1200,
     height: 1600,

@@ -2,34 +2,34 @@ import React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-none text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+export const buttonVariants = cva(
+  "inline-flex items-center justify-center gap-2.5 rounded-full font-medium uppercase tracking-[0.2em] transition-all duration-500 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ground-paper disabled:pointer-events-none disabled:opacity-40 whitespace-nowrap",
   {
     variants: {
       variant: {
         default:
-          "bg-ink-deep text-ground-paper hover:bg-ink focus-visible:ring-ink-deep",
+          "bg-ink-deep text-ground-paper hover:bg-accent hover:text-noir",
         chalk:
-          "bg-ground-chalk text-ink-deep hover:bg-ground-fossil focus-visible:ring-hairline",
+          "border border-hairline bg-ground-chalk text-ink-deep hover:border-ink-deep",
         outline:
-          "border border-hairline bg-transparent text-ink-deep hover:bg-ground-chalk focus-visible:ring-hairline",
+          "border border-hairline bg-transparent text-ink-deep hover:border-ink-deep hover:bg-ink-deep hover:text-ground-paper",
         ghost:
-          "text-ink-muted hover:text-ink-deep hover:bg-ground-chalk focus-visible:ring-hairline",
+          "text-ink-muted hover:text-ink-deep",
         accent:
-          "bg-accent text-ground-paper hover:bg-accent-hover focus-visible:ring-accent",
+          "bg-accent text-noir hover:bg-accent-hover",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 px-3",
-        lg: "h-11 px-8",
-        icon: "h-10 w-10",
+        default: "h-11 px-6 text-[10px]",
+        sm: "h-9 px-4 text-[9px] tracking-[0.18em]",
+        lg: "h-13 px-8 text-[11px]",
+        icon: "h-10 w-10 p-0 text-base",
       },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
     },
-  }
+  },
 );
 
 export interface ButtonProps
@@ -40,10 +40,12 @@ export function Button({
   className,
   variant,
   size,
+  type = "button",
   ...props
 }: ButtonProps): React.ReactNode {
   return (
     <button
+      type={type}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />

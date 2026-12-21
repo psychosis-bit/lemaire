@@ -20,8 +20,7 @@ export function SkipLink({
     <a
       href={href}
       className={cn(
-        "skip-link",
-        "px-4 py-3 text-sm font-medium text-ground-paper bg-ink-deep",
+        "skip-link z-[800] rounded-br-full bg-ivory px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-noir",
         className
       )}
     >

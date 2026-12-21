@@ -25,18 +25,28 @@ export default function Home(): React.ReactNode {
   }, []);
 
   // Once the exhibition mounts, recalculate trigger positions after the
-  // layout and editorial imagery have settled.
+  // layout, fonts and editorial imagery have settled.
   useEffect(() => {
     if (!entered) return undefined;
+    let cancelled = false;
     let second = 0;
     const first = window.requestAnimationFrame(() => {
       second = window.requestAnimationFrame(() => {
         ScrollTrigger.refresh();
       });
     });
+    const refresh = (): void => {
+      if (!cancelled) ScrollTrigger.refresh();
+    };
+    window.addEventListener("load", refresh);
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(refresh).catch(() => undefined);
+    }
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(first);
       if (second) window.cancelAnimationFrame(second);
+      window.removeEventListener("load", refresh);
     };
   }, [entered]);
 
@@ -57,7 +67,7 @@ export default function Home(): React.ReactNode {
     <section
       id="exhibition"
       aria-label="Exhibition"
-      className="relative flex min-h-screen w-full flex-1 flex-col min-w-0"
+      className="relative flex min-h-screen w-full min-w-0 flex-1 flex-col overflow-x-clip bg-noir text-ink-deep"
     >
       <Hero />
       <ScrollExhibition />

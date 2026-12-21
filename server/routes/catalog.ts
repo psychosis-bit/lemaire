@@ -52,7 +52,7 @@ export const catalogRoutes: Route[] = [
   },
   {
     method: "GET",
-    path: /^\/api\/products\/([^\/]+)$/,
+    path: /^\/api\/products\/([^/]+)$/,
     paramNames: ["slug"],
     handler: async (_req: IncomingMessage, _res, params) => {
       const product = productBySlug(params["slug"]);
@@ -64,7 +64,7 @@ export const catalogRoutes: Route[] = [
   },
   {
     method: "GET",
-    path: /^\/api\/products\/([^\/]+)\/variants$/,
+    path: /^\/api\/products\/([^/]+)\/variants$/,
     paramNames: ["id"],
     handler: async (_req: IncomingMessage, _res, params) => {
       const product = productById(params["id"]);

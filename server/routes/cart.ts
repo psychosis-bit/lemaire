@@ -120,7 +120,7 @@ export const cartRoutes: Route[] = [
   },
   {
     method: "PATCH",
-    path: /^\/api\/cart\/items\/([^\/]+)$/,
+    path: /^\/api\/cart\/items\/([^/]+)$/,
     paramNames: ["productId"],
     handler: async (req: IncomingMessage, _res, params) => {
       const repository = createCartRepository();
@@ -155,7 +155,7 @@ export const cartRoutes: Route[] = [
   },
   {
     method: "DELETE",
-    path: /^\/api\/cart\/items\/([^\/]+)$/,
+    path: /^\/api\/cart\/items\/([^/]+)$/,
     paramNames: ["productId"],
     handler: async (req: IncomingMessage, _res, params) => {
       const repository = createCartRepository();

@@ -18,22 +18,36 @@ interface SortBarProps {
 
 export function SortBar({ sort, onChange }: SortBarProps): React.ReactNode {
   return (
-    <div className="flex items-end gap-3 sm:flex-row sm:justify-end">
-      <span className="text-ink-muted text-sm font-medium">Sort by</span>
-      <select
-        value={sort}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        className={cn(
-          "appearance-none border border-hairline bg-transparent pl-4 pr-8 text-xs font-medium tracking-wider uppercase transition-colors",
-          "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-deep",
-        )}
-      >
-        {CATALOG_SORT_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {catalogSortLabel(option.value)}
-          </option>
-        ))}
-      </select>
-    </div>
+    <label className="flex items-center gap-3">
+      <span className="text-[9px] font-semibold uppercase tracking-[0.24em] text-ink-muted">
+        Sort
+      </span>
+      <span className="relative inline-flex items-center">
+        <select
+          aria-label="Sort products"
+          value={sort}
+          onChange={(event) => onChange(event.currentTarget.value)}
+          className={cn(
+            "h-10 appearance-none border-0 border-b border-hairline bg-transparent pl-0 pr-7 text-xs font-medium tracking-[0.04em] text-ink-deep transition-colors hover:border-ink-faint focus:border-accent focus:outline-none focus-visible:outline-none",
+          )}
+        >
+          {CATALOG_SORT_OPTIONS.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              className="bg-ground-paper text-ink-deep"
+            >
+              {catalogSortLabel(option.value)}
+            </option>
+          ))}
+        </select>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[9px] text-ink-muted"
+        >
+          ▾
+        </span>
+      </span>
+    </label>
   );
 }

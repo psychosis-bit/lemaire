@@ -1,11 +1,12 @@
 /* ------------------------------------------------------------------ */
 /* QuickView                                                          */
 /* ------------------------------------------------------------------ */
-/* Quick view modal opened from a catalog card: image gallery, variant */
-/* matrix and add-to-cart without leaving the listing.                 */
+/* Quick view modal opened from a catalog card: compact image gallery, */
+/* variant matrix and add-to-cart without leaving the listing.         */
 /* ------------------------------------------------------------------ */
 
 import React from "react";
+import { Link } from "react-router-dom";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
 import { type Product, type ProductVariant } from "@/contracts/types";
@@ -25,12 +26,16 @@ export function QuickView({
   onClose,
   product,
 }: QuickViewProps): React.ReactNode {
-  const [selectedVariant, setSelectedVariant] = React.useState<ProductVariant | null>(null);
-  const defaultVar = product ? defaultVariant(product) : null;
+  const [selectedVariant, setSelectedVariant] =
+    React.useState<ProductVariant | null>(null);
 
   React.useEffect(() => {
-    setSelectedVariant(defaultVar ?? null);
-  }, [product?.id, defaultVar]);
+    if (!product) {
+      setSelectedVariant(null);
+      return;
+    }
+    setSelectedVariant(defaultVariant(product) ?? null);
+  }, [product]);
 
   // The listing renders QuickView closed with no product selected. Bail out
   // before touching product fields so the catalog never crashes on mount.
@@ -38,34 +43,42 @@ export function QuickView({
 
   return (
     <Modal open={open} onClose={onClose} title={product.title}>
-      <div className="flex flex-column gap-6 lg:flex-row lg:gap-8">
-        <div className="flex-1">
-          <GalleryZoom media={product.media} />
+      <div className="grid gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
+        <div className="min-w-0">
+          <GalleryZoom key={product.id} media={product.media} compact />
         </div>
-        <div className="flex-1 flex flex-column gap-4">
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-              {product.category}
-            </Badge>
-            <span className="text-ink-muted text-xs">· {product.collection}</span>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline">{product.category}</Badge>
+            <Badge variant="subtle">{product.collection}</Badge>
+            {product.subtitle && (
+              <span className="ml-auto font-display text-lg italic text-ink-muted">
+                {product.subtitle}
+              </span>
+            )}
           </div>
-          <h2 className="text-ink-deep font-display text-3xl leading-tight">
-            {product.title}
-          </h2>
-          {product.subtitle && (
-            <p className="text-ink-muted text-sm leading-relaxed">
-              {product.subtitle}
-            </p>
-          )}
+
+          <p className="text-sm leading-relaxed text-ink-muted">
+            {product.description}
+          </p>
+
           <VariantMatrix
             product={product}
             selectedVariant={selectedVariant}
             onSelect={setSelectedVariant}
           />
-          <p className="text-ink text-sm leading-relaxed">
-            {product.description}
-          </p>
+
           <AddToCartForm product={product} variant={selectedVariant} />
+
+          <Link
+            to={`/product/${product.slug}`}
+            onClick={onClose}
+            className="link-underline mt-1 self-start"
+          >
+            View full details
+            <span aria-hidden="true">↗</span>
+          </Link>
         </div>
       </div>
     </Modal>

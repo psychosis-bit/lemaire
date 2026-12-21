@@ -1,12 +1,15 @@
 /* ------------------------------------------------------------------ */
 /* VariantMatrix                                                      */
 /* ------------------------------------------------------------------ */
-/* Color/size variant selection with stock status per variant. Variant */
-/* names follow the "SIZE / COLOR" convention (e.g. "38 / Noir").    */
+/* Colour and size selection with stock awareness per variant. Variant */
+/* names follow the "SIZE / COLOR" convention (e.g. "38 / Noir").      */
+/* Selecting a colour picks the first purchasable size in that colour  */
+/* so a sold-out lead variant never blocks the choice.                 */
 /* ------------------------------------------------------------------ */
 
 import React from "react";
 import { cn } from "@/lib/cn";
+import { formatPrice } from "@/lib/format";
 import {
   type Product,
   type ProductVariant,
@@ -16,7 +19,6 @@ import {
   variantAvailability,
   variantPrice,
   variantPriceAdjustmentLabel,
-  VARIANT_COLOR_SWATCHES,
 } from "../lib/catalog";
 
 interface VariantMatrixProps {
@@ -31,9 +33,16 @@ interface ColorGroup {
   variants: ProductVariant[];
 }
 
-function groupVariantsByColor(
-  variants: ProductVariant[],
-): ColorGroup[] {
+/** Physical swatch colors, independent of inverted semantic tokens. */
+const SWATCH_STYLES: Record<string, string> = {
+  Noir: "bg-[#0b0b0a] border-ivory/45",
+  Blanc: "bg-[#f4f0e8] border-white",
+  Chalk: "bg-[#c9c0b0] border-white/40",
+  Camel: "bg-[#b08a5d] border-white/30",
+  Fossil: "bg-[#6f685d] border-white/30",
+};
+
+function groupVariantsByColor(variants: ProductVariant[]): ColorGroup[] {
   const groups = new Map<string, ProductVariant[]>();
   for (const variant of variants) {
     const { color } = parseVariantName(variant.name);
@@ -46,6 +55,11 @@ function groupVariantsByColor(
     color,
     variants,
   }));
+}
+
+function isPurchasable(variant: ProductVariant): boolean {
+  const availability = variantAvailability(variant);
+  return availability !== "sold-out" && availability !== "inactive";
 }
 
 export function VariantMatrix({
@@ -61,22 +75,43 @@ export function VariantMatrix({
   const selectVariant = (variant: ProductVariant | null) => {
     if (disabled) return;
     if (!variant) return;
-    const availability = variantAvailability(variant);
-    if (availability === "inactive" || availability === "sold-out") return;
+    if (!isPurchasable(variant)) return;
     onSelect(variant);
   };
 
+  const selectColor = (group: ColorGroup) => {
+    if (disabled) return;
+    const next =
+      group.variants.find((variant) => isPurchasable(variant)) ??
+      group.variants[0];
+    if (next) onSelect(next);
+  };
+
+  const selectedColor = selectedVariant
+    ? parseVariantName(selectedVariant.name).color
+    : "";
+
   return (
-    <section className="flex flex-column gap-6">
-      <div className="flex flex-wrap gap-3">
-        <h3 className="visually-hidden">Color</h3>
-        <div role="radiogroup" aria-label="Color">
+    <section className="flex flex-col gap-6" aria-label="Options">
+      {/* Colour */}
+      <div>
+        <div className="mb-3 flex items-baseline justify-between gap-4">
+          <h3 className="eyebrow">Colour</h3>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-muted">
+            {selectedColor || "Select"}
+          </span>
+        </div>
+        <div role="radiogroup" aria-label="Color" className="flex flex-wrap gap-2.5">
           {groups.map((group) => {
             const active = Boolean(
               selectedVariant &&
-                group.variants.some((v) => v.id === selectedVariant.id),
+                group.variants.some(
+                  (variant) => variant.id === selectedVariant.id,
+                ),
             );
-            const swatchClass = VARIANT_COLOR_SWATCHES[group.color];
+            const swatch =
+              SWATCH_STYLES[group.color] ??
+              "bg-[linear-gradient(135deg,#e9e3d7,#5d5951)] border-ivory/30";
             return (
               <button
                 key={group.color}
@@ -84,23 +119,22 @@ export function VariantMatrix({
                 role="radio"
                 aria-checked={active}
                 aria-label={group.color || group.variants[0].name}
-                onClick={() => selectVariant(group.variants[0])}
+                onClick={() => selectColor(group)}
                 disabled={disabled}
                 className={cn(
-                  "relative flex items-center gap-2 border border-hairline px-3 py-2 text-xs font-medium transition-colors",
+                  "group inline-flex items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-medium tracking-[0.02em] transition-all duration-300",
                   active
-                    ? "bg-ink-deep text-ground-paper border-ink-deep shadow-sm"
-                    : "bg-transparent text-ink-muted hover:text-ink-deep hover:bg-ground-chalk",
+                    ? "border-ivory bg-ivory text-noir"
+                    : "border-hairline bg-transparent text-ink-muted hover:border-ink-faint hover:text-ink-deep",
                 )}
               >
-                {swatchClass ? (
-                  <span
-                    className={cn(
-                      "flex-shrink-0 w-4 h-4 rounded-none border border-ink-faint/60",
-                      swatchClass,
-                    )}
-                  />
-                ) : null}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "h-3.5 w-3.5 flex-shrink-0 rounded-full border",
+                    swatch,
+                  )}
+                />
                 {group.color}
               </button>
             );
@@ -108,14 +142,25 @@ export function VariantMatrix({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <h3 className="visually-hidden">Size</h3>
-        <div role="radiogroup" aria-label="Size">
+      {/* Size */}
+      <div>
+        <div className="mb-3 flex items-baseline justify-between gap-4">
+          <h3 className="eyebrow">Size</h3>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-muted">
+            {selectedVariant
+              ? parseVariantName(selectedVariant.name).size
+              : "Select"}
+          </span>
+        </div>
+        <div
+          role="radiogroup"
+          aria-label="Size"
+          className="flex flex-wrap gap-2"
+        >
           {groups.flatMap((group) =>
             group.variants.map((variant) => {
-              const { size } = parseVariantName(variant.name);
-              const active =
-                selectedVariant?.id === variant.id;
+              const { size, color } = parseVariantName(variant.name);
+              const active = selectedVariant?.id === variant.id;
               const availability = variantAvailability(variant);
               const unavailable =
                 availability === "sold-out" || availability === "inactive";
@@ -126,21 +171,33 @@ export function VariantMatrix({
                   role="radio"
                   aria-checked={active}
                   aria-disabled={unavailable || disabled ? true : undefined}
+                  title={unavailable ? `${variant.name} — unavailable` : variant.name}
                   disabled={unavailable || disabled}
                   onClick={() => selectVariant(variant)}
                   className={cn(
-                    "flex-shrink-0 w-10 h-10 flex items-center justify-center border rounded-none text-xs font-medium transition-colors",
+                    "relative flex h-12 min-w-[3.25rem] flex-shrink-0 items-center justify-center gap-1 border px-3 text-xs font-medium tracking-[0.04em] transition-all duration-300",
                     active
-                      ? "bg-ink-deep text-ground-paper border-ink-deep shadow-sm"
+                      ? "border-ivory bg-ivory text-noir"
                       : unavailable
-                        ? "border-hairline bg-ground-fossil text-ink-faint"
-                        : "border-hairline bg-transparent text-ink hover:bg-ground-chalk",
+                        ? "border-hairline-soft bg-transparent text-ink-faint line-through decoration-ink-faint/70"
+                        : "border-hairline bg-transparent text-ink hover:border-ink-faint hover:text-ink-deep",
                   )}
                 >
                   {size}
-                  {availability === "low-stock" && active ? (
-                    <span className="ml-1 text-[10px]">low stock</span>
-                  ) : null}
+                  {color && color !== selectedColor && (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "ml-1 h-2 w-2 rounded-full border",
+                        SWATCH_STYLES[color] ?? "border-ivory/30",
+                      )}
+                    />
+                  )}
+                  {availability === "low-stock" && active && (
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ground-paper px-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-brass">
+                      Low stock
+                    </span>
+                  )}
                 </button>
               );
             }),
@@ -148,19 +205,17 @@ export function VariantMatrix({
         </div>
       </div>
 
+      {/* Price for the selected variant */}
       {selectedVariant && (
-        <div className="flex items-baseline gap-2">
-          <span className="text-ink font-medium">
-            {new Intl.NumberFormat("en-US", {
-              style: "currency",
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-hairline pt-5">
+          <span className="font-display text-3xl leading-none text-ivory">
+            {formatPrice(variantPrice(product, selectedVariant), {
               currency: product.currency,
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            }).format(variantPrice(product, selectedVariant))}
+            })}
           </span>
           {variantPriceAdjustmentLabel(product, selectedVariant) && (
-            <span className="text-ink-muted text-xs">
-              {variantPriceAdjustmentLabel(product, selectedVariant)}
+            <span className="text-xs text-ink-muted">
+              Adjustment {variantPriceAdjustmentLabel(product, selectedVariant)}
             </span>
           )}
         </div>

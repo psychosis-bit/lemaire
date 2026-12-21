@@ -1,28 +1,30 @@
 /* ------------------------------------------------------------------ */
-/* Media query hook                                                   */
+/* Responsive media query hook                                        */
 /* ------------------------------------------------------------------ */
 
 import { useEffect, useState } from "react";
 
-/** Tracks a window.matchMedia query safely (SSR-friendly). */
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.matchMedia(query).matches : false,
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia(query).matches
+      : false,
   );
 
   useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-
-    const mediaQueryList = window.matchMedia(query);
-    const handler = (event: MediaQueryListEvent): void => {
-      setMatches(event.matches);
-    };
-
-    setMatches(mediaQueryList.matches);
-    mediaQueryList.addEventListener("change", handler);
-    return () => {
-      mediaQueryList.removeEventListener("change", handler);
-    };
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+    const mql = window.matchMedia(query);
+    const onChange = (): void => setMatches(mql.matches);
+    onChange();
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    }
+    // Safari < 14 fallback
+    mql.addListener(onChange);
+    return () => mql.removeListener(onChange);
   }, [query]);
 
   return matches;

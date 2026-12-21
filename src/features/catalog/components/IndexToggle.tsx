@@ -27,7 +27,7 @@ export function IndexToggle({
     <div
       role="radiogroup"
       aria-label="Layout"
-      className="inline-flex items-center border border-hairline bg-ground-chalk rounded-none"
+      className="inline-flex items-center rounded-full border border-hairline bg-ground-chalk p-1"
     >
       {LAYOUTS.map((item) => {
         const isActive = layout === item.value;
@@ -40,9 +40,9 @@ export function IndexToggle({
             aria-label={item.label}
             onClick={() => onChange(item.value)}
             className={cn(
-              "flex-shrink-0 px-4 py-2 text-xs font-medium transition-colors",
+              "flex-shrink-0 rounded-full px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-300",
               isActive
-                ? "bg-ground-paper text-ink-deep shadow-sm"
+                ? "bg-ivory text-noir"
                 : "text-ink-muted hover:text-ink-deep",
             )}
           >
