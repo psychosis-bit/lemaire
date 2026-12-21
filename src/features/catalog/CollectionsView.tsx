@@ -184,7 +184,7 @@ export function CollectionsView({
       <QuickView
         open={quickViewProduct !== null}
         onClose={() => setQuickViewProduct(null)}
-        product={quickViewProduct!}
+        product={quickViewProduct}
       />
     </section>
   );

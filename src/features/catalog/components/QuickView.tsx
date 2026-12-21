@@ -17,7 +17,7 @@ import { defaultVariant } from "../lib/catalog";
 interface QuickViewProps {
   open: boolean;
   onClose: () => void;
-  product: Product;
+  product: Product | null;
 }
 
 export function QuickView({
@@ -26,11 +26,15 @@ export function QuickView({
   product,
 }: QuickViewProps): React.ReactNode {
   const [selectedVariant, setSelectedVariant] = React.useState<ProductVariant | null>(null);
-  const defaultVar = defaultVariant(product);
+  const defaultVar = product ? defaultVariant(product) : null;
 
   React.useEffect(() => {
     setSelectedVariant(defaultVar ?? null);
-  }, [product.id, defaultVar]);
+  }, [product?.id, defaultVar]);
+
+  // The listing renders QuickView closed with no product selected. Bail out
+  // before touching product fields so the catalog never crashes on mount.
+  if (!open || !product) return null;
 
   return (
     <Modal open={open} onClose={onClose} title={product.title}>

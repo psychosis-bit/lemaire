@@ -1,5 +1,5 @@
 import React from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import RootLayout from "./RootLayout";
 
 /* ------------------------------------------------------------------ */
@@ -87,6 +87,11 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, element: <Home /> },
+      /* Legacy/alternate catalog paths resolve to the canonical listing. */
+      { path: "collection", element: <Navigate to="/collections" replace /> },
+      { path: "shop", element: <Navigate to="/collections" replace /> },
+      { path: "catalog", element: <Navigate to="/collections" replace /> },
+      { path: "archive", element: <Navigate to="/collections" replace /> },
       { path: "collections", element: <CatalogList /> },
       {
         path: "collections/:category",

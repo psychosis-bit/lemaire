@@ -65,7 +65,10 @@ export function Entrance({ onEnter, onSkip }: EntranceProps): React.ReactNode {
               </p>
               <Link
                 to="/collections"
-                onClick={onSkip}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onSkip();
+                }}
                 className="text-sm text-ink-deep underline underline-offset-4 hover:text-accent"
               >
                 Skip to Collections
