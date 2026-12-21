@@ -48,6 +48,7 @@ export function Manifesto(): React.ReactNode {
         opacity: 0,
         duration: 0.8,
         ease: "power2.out",
+        immediateRender: false,
       });
 
       return () => {

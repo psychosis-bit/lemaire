@@ -71,28 +71,16 @@ export interface MediaManifestApi {
 /* ------------------------------------------------------------------ */
 
 /**
- * Origin used when the manifest is evaluated outside a browser (Node
- * tests, API server). In the browser the current origin is used, so the
- * same manifest resolves correctly on any dev or preview port.
+ * Resolve a `/media/...` public path to a URL. In the browser, resolves
+ * against the current origin so media works on any deployment domain.
+ * Outside a browser (build time, Node tests), returns the relative path
+ * as-is so no localhost URLs are baked into the client bundle.
  */
-export const FALLBACK_MEDIA_ORIGIN = "http://localhost:5173";
-
-function runtimeOrigin(): string {
-  const location = (globalThis as { location?: { origin?: string } }).location;
-  return location?.origin && location.origin !== "null"
-    ? location.origin
-    : FALLBACK_MEDIA_ORIGIN;
-}
-
-/**
- * Resolve a `/media/...` public path to the absolute URL required by
- * ProductMediaSchema (`z.string().url()`).
- */
-export function publicMediaUrl(
-  publicPath: string,
-  origin: string = runtimeOrigin(),
-): string {
-  return new URL(publicPath, origin).href;
+export function publicMediaUrl(publicPath: string): string {
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return new URL(publicPath, window.location.origin).href;
+  }
+  return publicPath;
 }
 
 interface PublicMediaDefinition {

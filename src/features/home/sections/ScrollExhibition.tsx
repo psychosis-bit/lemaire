@@ -71,6 +71,7 @@ export function ScrollExhibition(): React.ReactNode {
         duration: 0.8,
         ease: "power2.out",
         stagger: 0.15,
+        immediateRender: false,
       });
 
       return () => {

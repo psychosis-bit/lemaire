@@ -25,7 +25,7 @@ export function Entrance({ onEnter, onSkip }: EntranceProps): React.ReactNode {
     <section
       className={cn(
         "fixed inset-0 z-[250] flex flex-column items-center justify-center gap-6",
-        "px-6 py-12 text-center bg-ground-paper",
+        "px-6 py-12 text-center bg-ground-paper w-full h-full",
       )}
       aria-label="Entrance"
     >

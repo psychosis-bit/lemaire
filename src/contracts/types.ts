@@ -39,7 +39,9 @@ export type OrderStatus = z.infer<typeof OrderStatusSchema>;
 export const ProductMediaSchema = z.object({
   id: z.string(),
   type: ProductMediaTypeSchema,
-  url: z.string().url(),
+  // Relative URLs (e.g. /media/foo.jpg) resolve against the current origin
+  // at render time; absolute URLs are also accepted.
+  url: z.string(),
   alt: z.string().nullable(),
   role: ProductMediaRoleSchema,
   width: z.number().int().positive().optional(),
@@ -112,7 +114,8 @@ export const CartItemSchema = z.object({
   name: z.string(),
   price: z.number(), // unit price at time of add, major units
   currency: CurrencySchema,
-  imageUrl: z.string().url().optional(),
+  // Relative URLs (e.g. /media/foo.jpg) resolve against current origin
+  imageUrl: z.string().optional(),
 });
 export type CartItem = z.infer<typeof CartItemSchema>;
 

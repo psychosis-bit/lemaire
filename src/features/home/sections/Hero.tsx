@@ -23,6 +23,7 @@ export function Hero(): React.ReactNode {
         duration: 1,
         ease: "power2.out",
         stagger: 0.2,
+        immediateRender: false,
       });
     });
 

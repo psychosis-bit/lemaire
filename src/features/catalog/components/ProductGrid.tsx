@@ -37,7 +37,7 @@ export function ProductGrid({
     const ctx = createLemaireContext(containerRef.current ?? undefined, () => {
       const element = containerRef.current;
       if (!element) return;
-      gsap.fromTo(element, { opacity: 0 }, { opacity: 1, duration: 0.35 });
+      gsap.fromTo(element, { opacity: 0 }, { opacity: 1, duration: 0.35, immediateRender: false });
     });
     return () => revertLemaireContext(ctx);
   }, [items.length]);
