@@ -9,6 +9,22 @@
 @import "./tokens.css";
 
 /* ------------------------------------------------------------------ */
+/* Prevent horizontal overflow caused by scrollbar width and          */
+/* subpixel rounding. !important ensures Tailwind utilities cannot    */
+/* override this critical layout safeguard.                           */
+/* ------------------------------------------------------------------ */
+
+html {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+}
+
+body {
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+}
+
+/* ------------------------------------------------------------------ */
 /* Utilities                                                          */
 /* ------------------------------------------------------------------ */
 

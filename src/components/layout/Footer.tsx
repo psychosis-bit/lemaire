@@ -17,10 +17,10 @@ const ARCHIVE = [
 
 export function Footer(): React.ReactNode {
   return (
-    <footer className="border-t border-hairline bg-ground-chalk mt-auto">
+    <footer className="border-t border-hairline bg-ground-chalk mt-auto overflow-x-hidden">
       <div className="px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-column lg:flex-row gap-12">
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <h2 className="text-3xl font-display font-semibold mb-6">
               LEMAIRE
             </h2>
@@ -30,7 +30,7 @@ export function Footer(): React.ReactNode {
             </p>
           </div>
 
-          <div className="flex flex-column gap-4">
+          <div className="flex flex-column gap-4 min-w-0">
             <h3 className="text-sm font-semibold text-ink-deep uppercase tracking-wider">
               Archive
             </h3>
@@ -45,7 +45,7 @@ export function Footer(): React.ReactNode {
             ))}
           </div>
 
-          <div className="flex flex-column gap-4">
+          <div className="flex flex-column gap-4 min-w-0">
             <h3 className="text-sm font-semibold text-ink-deep uppercase tracking-wider">
               Legal
             </h3>
