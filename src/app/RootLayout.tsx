@@ -16,12 +16,12 @@ const RouteSuspenseFallback = (): React.ReactNode => (
  */
 export default function RootLayout(): React.ReactNode {
   return (
-    <div className="flex min-h-screen flex-column">
+    <div className="flex min-h-screen w-full flex-col">
       <SkipLink href="#content" />
       <header id="header">
         <Header />
       </header>
-      <main id="content" className="flex-1">
+      <main id="content" className="w-full min-w-0 flex-1">
         <Suspense fallback={<RouteSuspenseFallback />}>
           <Outlet />
         </Suspense>

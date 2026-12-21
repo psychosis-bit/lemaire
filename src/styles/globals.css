@@ -5,8 +5,21 @@
 /* ------------------------------------------------------------------ */
 
 @import "tailwindcss";
-@import "./reset.css";
+@import "./reset.css" layer(base);
 @import "./tokens.css";
+
+/* ------------------------------------------------------------------ */
+/* Compatibility utilities                                            */
+/* ------------------------------------------------------------------ */
+/* Existing markup uses the Bootstrap-style `flex-column` class.      */
+/* Register it as a real Tailwind utility so it participates in the   */
+/* utilities layer and can be overridden by responsive variants such  */
+/* as `lg:flex-row`.                                                  */
+/* ------------------------------------------------------------------ */
+
+@utility flex-column {
+  flex-direction: column;
+}
 
 /* ------------------------------------------------------------------ */
 /* Prevent horizontal overflow caused by scrollbar width and          */
