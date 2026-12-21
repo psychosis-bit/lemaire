@@ -79,6 +79,16 @@ export function LookbookRail(): React.ReactNode {
         animation: anim,
         scrub: true,
       });
+
+      gsap.from(".lookbook-reveal", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power2.out",
+        stagger: 0.1,
+        immediateRender: false,
+      });
+
       return () => {
         kill.kill();
       };

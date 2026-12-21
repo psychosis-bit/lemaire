@@ -54,7 +54,7 @@ export function LookCard({ look, className }: LookCardProps): React.ReactNode {
           src={look.media.url}
           alt={look.media.alt ?? look.product.title}
           className="w-full h-full object-cover object-center"
-          loading="lazy"
+          loading="eager"
           decoding="async"
         />
       </div>

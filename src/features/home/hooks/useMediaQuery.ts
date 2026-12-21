@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 
 /** Tracks a window.matchMedia query safely (SSR-friendly). */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false);
+  const [matches, setMatches] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.matchMedia(query).matches : false,
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;

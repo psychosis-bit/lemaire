@@ -60,17 +60,57 @@ export interface ApiClient {
 /* HTTP implementation (fetch)                                        */
 /* ------------------------------------------------------------------ */
 
+function looksLikeHtml(raw: string): boolean {
+  return /^\s*</.test(raw);
+}
+
 class HttpApiClient implements ApiClient {
   async #request<T>(input: RequestInfo | URL, init?: RequestInit): Promise<T> {
-    const response = await fetch(input, {
-      headers: { Accept: "application/json", "Content-Type": "application/json", ...init?.headers },
-      ...init,
-    });
-    if (!response.ok) {
-      const body = await response.text().catch(() => "");
-      throw new ApiError(response.status, body || response.statusText);
+    let response: Response;
+    try {
+      response = await fetch(input, {
+        headers: { Accept: "application/json", "Content-Type": "application/json", ...init?.headers },
+        ...init,
+      });
+    } catch (cause) {
+      throw new ApiUnavailableError("Unable to reach the commerce API.", { cause });
     }
-    return (await response.json()) as T;
+
+    const contentType = response.headers?.get("content-type") ?? "";
+    const raw = await response.text().catch(() => "");
+    let payload: unknown;
+    let parsedJson = false;
+    if (raw.length > 0) {
+      try {
+        payload = JSON.parse(raw);
+        parsedJson = true;
+      } catch {
+        parsedJson = false;
+      }
+    }
+
+    if (!response.ok) {
+      // Static SPA hosts rewrite unknown `/api/*` requests to index.html (or
+      // answer with a plain-text 404). Non-JSON failures mean there is no
+      // commerce backend at this origin; surface that distinctly so callers
+      // can fall back to local fixtures instead of showing a parse error.
+      if (!parsedJson) {
+        throw new ApiUnavailableError(
+          `Commerce API unavailable (HTTP ${response.status}).`,
+        );
+      }
+      throw new ApiError(response.status, raw || response.statusText);
+    }
+
+    if (!parsedJson) {
+      throw new ApiUnavailableError(
+        looksLikeHtml(raw) || contentType.toLowerCase().includes("text/html")
+          ? "Commerce API returned HTML instead of JSON."
+          : "Commerce API returned a non-JSON response.",
+      );
+    }
+
+    return payload as T;
   }
 
   async getProducts(filters?: ProductFilters): Promise<ProductPage> {
@@ -143,6 +183,28 @@ export class ApiError extends Error {
     this.status = status;
     this.body = body;
   }
+}
+
+/**
+ * Raised when no JSON commerce API is reachable at the configured origin
+ * (network failure, missing route, or a static-host HTML fallback). It is
+ * deliberately distinct from {@link ApiError} so a local fallback can handle
+ * it silently without treating a real API error as a missing backend.
+ */
+export class ApiUnavailableError extends Error {
+  readonly status = 0;
+  readonly code = "api_unavailable";
+
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = "ApiUnavailableError";
+  }
+}
+
+export function isApiUnavailableError(
+  error: unknown,
+): error is ApiUnavailableError {
+  return error instanceof ApiUnavailableError;
 }
 
 /* ------------------------------------------------------------------ */

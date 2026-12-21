@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/format";
-import { api } from "../../contracts/api";
+import { api } from "../../lib/commerceClient";
 import { type OrderRecord } from "../../contracts/types";
 
 export function OrderPage(): React.ReactNode {

@@ -5,7 +5,7 @@
 import { useCallback, useState } from "react";
 import { type CheckoutResult } from "../../contracts/types";
 import { type CheckoutError } from "./checkoutService";
-import { api } from "../../contracts/api";
+import { api } from "../../lib/commerceClient";
 import { CheckoutService } from "./checkoutService";
 import { paymentAdapter } from "./paymentAdapter";
 

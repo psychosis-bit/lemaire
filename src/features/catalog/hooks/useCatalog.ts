@@ -9,7 +9,7 @@
 /* ------------------------------------------------------------------ */
 
 import { useCallback, useState, useEffect } from "react";
-import { api } from "@/contracts/api";
+import { api } from "@/lib/commerceClient";
 import { type Product, type ProductFilters, type ProductVariant } from "@/contracts/types";
 import { products, productBySlug } from "@/data/fixtures";
 import { catalogPage, DEFAULT_CATALOG_SORT } from "../lib/catalog";
@@ -44,15 +44,11 @@ export function useProducts(options: {
     try {
       const page = await api.getProducts(filters);
       fetched = page.items;
-    } catch (err) {
-      // API unavailable (e.g. dev without the server): fall back to
-      // local fixtures filtered with the same contract logic.
+    } catch {
+      // API unavailable (e.g. static hosting without a backend): fall back
+      // silently to local fixtures filtered with the same contract logic.
       fetched = catalogPage(products, filters, sort).items;
-      setError(
-        err instanceof Error
-          ? err
-          : new Error("Unable to load the catalog at the moment."),
-      );
+      setError(null);
     }
     const result = catalogPage(fetched, filters, sort);
     setItems(result.items);
@@ -99,16 +95,12 @@ export function useProduct(slug: string): UseProductReturn {
         // Variants endpoint unavailable: use the variants embedded in the product.
         setVariants(fetchedProduct.variants);
       }
-    } catch (err) {
-      // Fall back to local fixtures when the API is unavailable.
+    } catch {
+      // Fall back silently to local fixtures when the API is unavailable.
       const fixture = productBySlug(targetSlug);
       setProduct(fixture ?? null);
       setVariants(fixture?.variants ?? []);
-      setError(
-        err instanceof Error
-          ? err
-          : new Error("Unable to load this product at the moment."),
-      );
+      setError(null);
     } finally {
       setLoading(false);
     }

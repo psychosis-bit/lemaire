@@ -4,11 +4,23 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { type CartState } from "../../contracts/types";
-import { CartStore } from "./cartStore";
+import { CartStore, type StorageLike } from "./cartStore";
 import { useToast } from "../../components/ui/Toast";
 
+function browserStorage(): StorageLike | undefined {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      return window.localStorage;
+    }
+  } catch {
+    // Storage can be blocked (private mode/sandboxed frames); cart still
+    // works in memory for the current session.
+  }
+  return undefined;
+}
+
 /** Singleton, localStorage-persisted cart store. */
-export const cartStore = new CartStore();
+export const cartStore = new CartStore({ storage: browserStorage() });
 
 export interface CartHook {
   state: CartState;
